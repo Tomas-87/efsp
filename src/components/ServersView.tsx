@@ -105,6 +105,35 @@ function mergeRegions(
       );
     }
   }
+  const customRegions: Region[] = [
+    {
+      key: "server:Spain (malos)|ES",
+      name: "Spain (malos)",
+      continent: "europe",
+      pingMs: null,
+      bars: null,
+    },
+    {
+      key: "server:Madrid (nuevas IP)|ES",
+      name: "Madrid (nuevas IP)",
+      continent: "europe",
+      pingMs: null,
+      bars: null,
+    },
+    {
+      key: "server:Amazon Canada|CA",
+      name: "Amazon Canada",
+      continent: "northAmerica",
+      pingMs: null,
+      bars: null,
+    },
+  ];
+
+  for (const region of customRegions) {
+    if (!byKey.has(region.key)) {
+      byKey.set(region.key, region);
+    }
+  }
   return [...byKey.values()];
 }
 

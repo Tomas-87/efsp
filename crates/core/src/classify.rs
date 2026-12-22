@@ -326,10 +326,13 @@ struct Range {
 }
 
 const RANGES_TSV: &str = include_str!("../data/cloud-ranges.tsv");
+const CUSTOM_RANGES_TSV: &str =
+    include_str!("../data/custom-ranges.tsv");
 
 static RANGES: LazyLock<Vec<Range>> = LazyLock::new(|| {
     RANGES_TSV
         .lines()
+        .chain(CUSTOM_RANGES_TSV.lines())
         .filter_map(|l| parse_line(l).ok().flatten())
         .collect()
 });
@@ -463,6 +466,9 @@ pub const UNPLACED: &[&str] = &[
 /// differently (`europe-west3` vs `eu-central-1`), so a code alone is enough.
 pub fn place(region: &str) -> Option<Place> {
     Some(match region {
+        "custom-spain-bad" => p("Spain (malos)", "ES", Europe),
+        "custom-madrid" => p("Madrid (nuevas IP)", "ES", Europe),
+        "custom-canada" => p("Amazon Canada", "CA", NorthAmerica),
         // Google Cloud
         "africa-south1" => p("Johannesburg", "ZA", Africa),
         "asia-east1" => p("Taiwan", "TW", Asia),
@@ -592,7 +598,7 @@ mod tests {
     fn range_table_parses_cleanly() {
         let mut bad = Vec::new();
         let mut count = 0;
-        for line in RANGES_TSV.lines() {
+        for line in RANGES_TSV.lines().chain(CUSTOM_RANGES_TSV.lines()) {
             match parse_line(line) {
                 Ok(Some(_)) => count += 1,
                 Ok(None) => {}
